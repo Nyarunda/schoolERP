@@ -313,6 +313,7 @@ def make_demo_extras(students=None):
 	from frappe.utils.password import update_password
 
 	update_password("parent@demo.school", PASSWORD)
+	frappe.db.set_value("User", "parent@demo.school", "last_password_reset_date", frappe.utils.today())  # demos skip the change
 	frappe.db.set_single_value("System Settings", "allow_login_using_mobile_number", 1)
 	s = frappe.get_doc("School Settings")
 	s.update({"mpesa_enabled": 1, "mpesa_stk_enabled": 1, "mpesa_shortcode": "174379", "mpesa_environment": "Sandbox"})

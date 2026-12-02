@@ -8,7 +8,11 @@ def get_context(context):
 	if frappe.session.user == "Guest":
 		frappe.local.flags.redirect_location = "/login?redirect-to=/parent"
 		raise frappe.Redirect
-	from school_erp.api.portal import portal_context
+	from school_erp.api.portal import must_change_password, portal_context
+
+	if must_change_password():
+		frappe.local.flags.redirect_location = "/update-password"
+		raise frappe.Redirect
 
 	try:
 		data = portal_context()

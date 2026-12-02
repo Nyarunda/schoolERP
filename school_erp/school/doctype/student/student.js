@@ -138,10 +138,36 @@ frappe.ui.form.on("Student", {
 						title: __("Parent portal"),
 						message: __("{0} new login(s), {1} linked.", [m.new_logins, m.linked]) +
 							(pw ? `<p>${__("New passwords (also sent by SMS):")}</p><ul>${pw}</ul>` : "") +
-							(m.without_contact ? `<p>${__("{0} guardian(s) have no phone or email.", [m.without_contact])}</p>` : ""),
+							(m.without_contact ? `<p>${__("{0} guardian(s) have no phone or email.", [m.without_contact])}</p>` : "") +
+							(m.staff_accounts ? `<p>${__("{0} guardian(s) share a phone or email with a staff account, so no parent login was made for them. Give the guardian their own phone or email.", [m.staff_accounts])}</p>` : ""),
 					});
 					frm.reload_doc();
 				}), __("Fees"));
+		const withLogin = (frm.doc.guardians || []).filter((g) => g.user);
+		if (withLogin.length) {
+			frm.add_custom_button(__("Send Parent a New Password"), () => {
+				const d = new frappe.ui.Dialog({
+					title: __("Send a new portal password"),
+					fields: [
+						{ fieldname: "guardian", fieldtype: "Select", label: __("Guardian"), reqd: 1,
+						  options: withLogin.map((g) => ({ value: g.name, label: `${g.guardian_name} (${g.mobile_no || g.user})` })),
+						  default: withLogin[0].name },
+						{ fieldtype: "HTML", options: `<p class="text-muted small">${__("They get a new password by SMS and must choose their own when they sign in. Their old password stops working.")}</p>` },
+					],
+					primary_action_label: __("Send"),
+					primary_action: ({ guardian }) => {
+						d.hide();
+						frappe.call({ method: "school_erp.api.portal.send_new_password", args: { student: frm.doc.name, guardian }, freeze: true })
+							.then(({ message: m }) => frappe.msgprint({
+								title: __("New password"),
+								message: `${frappe.utils.escape_html(m.login)} / <b>${frappe.utils.escape_html(m.password)}</b>` +
+									`<p>${m.sms ? __("Sent by SMS.") : __("No SMS was sent: give it to the parent yourself.")}</p>`,
+							}));
+					},
+				});
+				d.show();
+			}, __("Fees"));
+		}
 	},
 });
 

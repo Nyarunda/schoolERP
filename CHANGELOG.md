@@ -5,6 +5,8 @@ Add your line in the PR that makes the change.
 
 ## Unreleased
 
+- Parent logins: a parent must replace the SMS password at first sign-in (the portal shows nothing until then), the office
+  can send a new password from the student (old sessions end), and a staff account is never given the Parent role (#103).
 - Licence: Stemic Schools ERP is now proprietary (all rights reserved). The MIT grant covers only copies of earlier
   versions obtained under it (#102).
 - School website fixes: the header menu shows on wide screens, the payment note fills in its M-Pesa details instead

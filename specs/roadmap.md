@@ -16,6 +16,7 @@ checked live in part on 22 Nov, but the ticks were not recorded; record them on 
 | 14 | **Growth and health KPIs** (Growth & Health tab, County on schools) | `specs/features/growth-kpis/` | #97 | Tick acceptance on admin; MRR shows 0 while the paying school's plan price is 0 |
 | 15 | **Schools with several branches** (School Groups, combined/separate billing, cost center per school) | `specs/features/school-groups/` | #98 | Tick acceptance on admin (group and cost centers checked 22 Nov) |
 | 16 | **School website** (branded homepage at "/", branded sign-in, shared header/footer, calm portal-paused page, website notices) | `specs/features/school-website/` | #99, #100 | Lines 2, 4, 6, 10, 12 on test.stemicschools.com (results so far: #101) |
+| 17 | **Parent login hardening** (change the SMS password at first sign-in, office sends a new one, staff never a parent) | `specs/features/parent-login-hardening/` | #103 | Acceptance on test.stemicschools.com after deploy |
 
 ## Next (in order): ready for three pilot schools
 
@@ -23,7 +24,6 @@ From the external review of 2 Dec 2026, agreed with the owner: no new modules un
 
 | # | Feature | Why | Done when |
 |---|---|---|---|
-| 17 | **Parent login hardening** (change the SMS password at first sign-in, office sends a new one, staff never a parent) | Review P0: parent access | `specs/features/parent-login-hardening/` acceptance on test (PR #103) |
 | 18 | **Proprietary licence** (all rights reserved; repository made private) | Review P1: the repository was public under MIT | PR #102 merged and the repository is private (owner, GitHub settings) |
 | 19 | **Control Center safety** (two-factor sign-in for admin.stemicschools.com, off-server backup destination, nightly backups back on, one restore drill on the test school) | Review P0: one admin site controls every school; restore never proven | 2FA on, a backup lands off-server, the test school restored from it and checked |
 | 20 | **M-Pesa money checks** (tests for callback replay, same receipt with a different payload, worker crash, reversal; import Safaricom statements and reconcile; one small live Till payment) | Review P0: school funds; the 26 Oct review's open items | Tests in CI, the reconciliation report matches a real statement, the live Till payment posted |

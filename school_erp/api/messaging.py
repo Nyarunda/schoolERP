@@ -41,6 +41,9 @@ def send_sms(numbers: list[str], message: str) -> dict:
 def _send_frappe(numbers, message):
 	from frappe.core.doctype.sms_settings.sms_settings import send_sms as frappe_send_sms
 
+	if not frappe.db.get_single_value("SMS Settings", "sms_gateway_url"):
+		# Frappe only shows "Please Update SMS Settings" and returns: nothing was sent
+		return {"sent": [], "failed": numbers}
 	try:
 		frappe_send_sms(numbers, message, success_msg=False)
 		return {"sent": numbers, "failed": []}

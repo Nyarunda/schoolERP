@@ -169,6 +169,7 @@ class TestParentLoginHardening(TestCase):
 		out = portal.send_new_password(s.name, row)
 		self.assertEqual(out["login"], user)
 		self.assertEqual(len(out["password"]), 8)
+		self.assertFalse(out["sms"])  # the test site has no SMS gateway: not reported as sent
 		self.assertTrue(portal.must_change_password(user))  # the new one must be replaced too
 		from frappe.utils.password import check_password
 

@@ -3,7 +3,7 @@ app_title = "Stemic Schools Admin"
 app_publisher = "Stemic"
 app_description = "Separate multi-tenant SaaS control plane for Stemic Schools"
 app_email = "support@stemicschools.com"
-app_license = "mit"
+app_license = "Proprietary"
 
 # The admin site's login and web pages: Stemic's footer and icons. update_website_context runs after every app's
 # website_context, so this holds even though ERPNext (installed after this app) sets its own favicon and splash image.

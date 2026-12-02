@@ -3,7 +3,7 @@ app_title = "School ERP"
 app_publisher = "School ERP"
 app_description = "School management on ERPNext: students, term billing, statements, timetable, transport, lunch, activities and parent messaging"
 app_email = "swartdata@gmail.com"
-app_license = "mit"
+app_license = "Proprietary"
 required_apps = ["erpnext"]
 
 add_to_apps_screen = [

@@ -5,6 +5,8 @@ Add your line in the PR that makes the change.
 
 ## Unreleased
 
+- Licence: Stemic Schools ERP is now proprietary (all rights reserved). The MIT grant covers only copies of earlier
+  versions obtained under it (#102).
 - School website fixes: the header menu shows on wide screens, the payment note fills in its M-Pesa details instead
   of showing {mpesa}, the Paybill account reads Student ID or admission number, and the number comes first on phones (#100).
 - **School website**: the school's address now opens a homepage branded for the school (crest, colours, photos, fees

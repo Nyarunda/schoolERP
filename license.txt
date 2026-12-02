@@ -1,3 +1,16 @@
-MIT License
+Copyright (c) 2026 Stemic Technologies. All rights reserved.
 
-Copyright (c) 2026 School ERP
+This software, Stemic Schools ERP (the `school_erp` app and the Stemic Control Center `stemic_control` app,
+including their source code, documentation, designs and assets), is proprietary and confidential.
+
+No licence is granted to use, copy, modify, merge, publish, distribute, sublicense or sell this software, in whole or
+in part, except under a written agreement with Stemic Technologies. Schools use the software as a hosted service
+under their subscription terms with Stemic Technologies.
+
+Earlier versions of this repository were published under the MIT License. That licence applies only to the copies of
+those earlier versions that were obtained under it. It does not apply to this version or to any later version.
+
+Third-party components keep their own licences. This software runs on the Frappe Framework and ERPNext, which are
+distributed by Frappe Technologies under their own licences; nothing in this notice changes those licences.
+
+Contact: Stemic Technologies, https://stemicschools.com

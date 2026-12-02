@@ -101,3 +101,86 @@ class TestParentLoginLink(TestCase):
 		with patch("school_erp.api.portal._portal_on", return_value=False):
 			s = self._student(email=email)
 		self.assertFalse(self._guardian_user(s))
+
+
+class TestParentLoginHardening(TestCase):
+	"""specs/features/parent-login-hardening"""
+
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		setup_school(cls)
+		frappe.set_user("Administrator")
+		frappe.db.set_single_value("School Settings", "portal_enabled", 1)
+
+	@classmethod
+	def tearDownClass(cls):
+		frappe.set_user("Administrator")
+		cls._pub.stop()
+		super().tearDownClass()
+
+	def setUp(self):
+		frappe.set_user("Administrator")
+
+	_login = TestParentLoginLink._login
+	_student = TestParentLoginLink._student
+	_guardian_user = TestParentLoginLink._guardian_user
+
+	def _with_access(self):
+		s = self._student(phone=_phone())
+		out = portal.give_portal_access(student=s.name, send_sms=0)
+		return s, self._guardian_user(s), out
+
+	def test_staff_account_gets_no_parent_role(self):
+		phone = _phone()
+		staff = self._login(_email(), mobile=phone, website=False)
+		s = self._student(phone=phone)
+		out = portal.give_portal_access(student=s.name, send_sms=0)
+		self.assertEqual((out["staff_accounts"], out["new_logins"]), (1, 0))
+		self.assertFalse(self._guardian_user(s))
+		self.assertNotIn("Parent", frappe.get_roles(staff))
+
+	def test_school_password_must_be_changed(self):
+		s, user, out = self._with_access()
+		self.assertEqual(out["new_logins"], 1)
+		self.assertTrue(portal.must_change_password(user))
+		frappe.set_user(user)
+		try:
+			self.assertEqual(portal.children_of(), [])  # nothing served on the SMS password
+		finally:
+			frappe.set_user("Administrator")
+		self.assertIn(s.name, portal.children_of(user))  # the office still sees the link
+		frappe.db.set_value("User", user, "last_password_reset_date", frappe.utils.nowdate())  # chose their own
+		frappe.set_user(user)
+		try:
+			self.assertIn(s.name, portal.children_of())
+		finally:
+			frappe.set_user("Administrator")
+
+	def test_must_change_only_for_parents(self):
+		self.assertFalse(portal.must_change_password(self._login(_email(), website=False)))
+		self.assertFalse(portal.must_change_password(self._login(_email())))  # website user, not a parent
+		self.assertFalse(portal.must_change_password("Administrator"))
+
+	def test_send_new_password(self):
+		s, user, _ = self._with_access()
+		frappe.db.set_value("User", user, "last_password_reset_date", frappe.utils.nowdate())
+		row = frappe.db.get_value("Student Guardian", {"parent": s.name}, "name")
+		out = portal.send_new_password(s.name, row)
+		self.assertEqual(out["login"], user)
+		self.assertEqual(len(out["password"]), 8)
+		self.assertTrue(portal.must_change_password(user))  # the new one must be replaced too
+		from frappe.utils.password import check_password
+
+		self.assertEqual(check_password(user, out["password"]), user)
+		self.assertTrue(frappe.get_all("Comment", filters={"reference_doctype": "Student", "reference_name": s.name,
+														   "content": ("like", "New parent portal password%")}))
+
+	def test_send_new_password_refused(self):
+		s = self._student(phone=_phone())
+		row = frappe.db.get_value("Student Guardian", {"parent": s.name}, "name")
+		with self.assertRaises(frappe.ValidationError):
+			portal.send_new_password(s.name, row)  # no login yet
+		other = self._student(phone=_phone())
+		with self.assertRaises(frappe.ValidationError):
+			portal.send_new_password(other.name, row)  # a guardian of another learner

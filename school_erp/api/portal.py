@@ -13,6 +13,10 @@ PARENT_ROLE = "Parent"
 
 # ----------------------------------------------------------------------------- access
 def children_of(user=None) -> list[str]:
+	"""The learners linked to a parent login. For the signed-in parent, none until they have replaced the password the
+	school sent (must_change_password), so nothing of their children's is served on it."""
+	if user is None and must_change_password():
+		return []
 	user = user or frappe.session.user
 	if user in ("Guest", None):
 		return []
@@ -53,8 +57,13 @@ def _login_email(guardian, cc):
 	return f"{phone}@parents.invalid" if phone else None
 
 
+class StaffLogin(Exception):
+	"""The guardian's email or phone belongs to a staff (desk) account: a parent login is never attached to it."""
+
+
 def ensure_parent_user(guardian, cc) -> tuple[str | None, str | None]:
-	"""Create (or reuse) a website login for a guardian. Returns (user, new_password or None)."""
+	"""Create (or reuse) a website login for a guardian. Returns (user, new_password or None).
+	Raises StaffLogin when the matching account is a staff account (the Parent role is never added to staff)."""
 	email = _login_email(guardian, cc)
 	if not email:
 		return None, None
@@ -66,6 +75,8 @@ def ensure_parent_user(guardian, cc) -> tuple[str | None, str | None]:
 	password = None
 	if existing:
 		user = frappe.get_doc("User", existing)
+		if user.user_type != "Website User":
+			raise StaffLogin(user.name)
 	else:
 		first, _sp, last = (guardian.guardian_name or "Parent").partition(" ")
 		user = frappe.get_doc({
@@ -79,10 +90,60 @@ def ensure_parent_user(guardian, cc) -> tuple[str | None, str | None]:
 		from frappe.utils.password import update_password
 
 		update_password(user.name, password)
+		frappe.db.set_value("User", user.name, "last_password_reset_date", None)  # must choose their own at first sign-in
 	if PARENT_ROLE not in frappe.get_roles(user.name):
 		user.flags.ignore_permissions = True
 		user.add_roles(PARENT_ROLE)
 	return user.name, password
+
+
+# ----------------------------------------------------------------------------- first sign-in and new passwords
+def must_change_password(user=None) -> bool:
+	"""A parent still on the password the school sent by SMS: Frappe records the date whenever a user sets their own
+	(update-password), and a school-made password clears it. The parent portal sends them to Change Password first."""
+	user = user or frappe.session.user
+	if user in ("Guest", "Administrator"):
+		return False
+	row = frappe.db.get_value("User", user, ["user_type", "last_password_reset_date"], as_dict=True)
+	if not row or row.user_type != "Website User" or row.last_password_reset_date:
+		return False
+	return PARENT_ROLE in frappe.get_roles(user)
+
+
+@frappe.whitelist(methods=["POST"])
+def send_new_password(student, guardian):
+	"""The office sends a parent who lost their password a new one by SMS (the parent must change it at sign-in).
+	Shown once to the office too, as when the login was created."""
+	_require_portal()
+	frappe.has_permission("Student", "write", doc=student, throw=True)
+	row = frappe.db.get_value("Student Guardian", {"name": guardian, "parent": student, "parenttype": "Student"},
+							  ["guardian_name", "mobile_no", "user"], as_dict=True)
+	if not row or not row.user:
+		frappe.throw(_("This guardian has no parent login yet. Use Give Parents Portal Access first."))
+	if frappe.db.get_value("User", row.user, "user_type") != "Website User":
+		frappe.throw(_("{0} is a staff account. Staff change their password from their own profile.").format(row.user))
+	from frappe.utils.password import update_password
+
+	password = random_string(8)
+	update_password(row.user, password)
+	frappe.db.set_value("User", row.user, "last_password_reset_date", None)
+	from frappe.sessions import clear_sessions
+
+	clear_sessions(user=row.user, force=True)  # the old password's sessions end
+	s = frappe.get_cached_doc("School Settings")
+	sent = False
+	if row.mobile_no and licensing.is_enabled("messaging"):
+		from school_erp.api.messaging import send_sms as sms
+
+		login = normalize_phone(row.mobile_no, s.country_code) or row.user
+		kids = ", ".join(frappe.db.get_value("Student", c, "first_name") for c in children_of(row.user))
+		text = render(s.portal_welcome_sms, {"name": (row.guardian_name or "Parent").split(" ")[0], "students": kids,
+											 "url": get_url("/login"), "login": "0" + login[3:] if login.startswith("254") else login,
+											 "password": password, "school_name": s.school_name or ""})
+		sms([row.mobile_no], text)
+		sent = True
+	frappe.get_doc("Student", student).add_comment("Info", _("New parent portal password sent to {0}").format(row.guardian_name))
+	return {"login": row.user, "password": password, "sms": sent}
 
 
 # ----------------------------------------------------------------------------- automatic linking
@@ -161,7 +222,7 @@ def give_portal_access(student=None, all_students=0, send_sms=1):
 	frappe.db.set_single_value("System Settings", "allow_login_using_mobile_number", 1)
 	frappe.db.set_single_value("System Settings", "allow_login_using_user_name", 1)
 	names = [student] if student else frappe.get_all("Student", filters={"status": "Active"}, pluck="name") if int(all_students) else []
-	created, linked, no_contact, messages = 0, 0, 0, []
+	created, linked, no_contact, staff, messages = 0, 0, 0, 0, []
 	for name in names:
 		doc = frappe.get_doc("Student", name)
 		changed = False
@@ -169,7 +230,11 @@ def give_portal_access(student=None, all_students=0, send_sms=1):
 			if not (g.mobile_no or g.email):
 				no_contact += 1
 				continue
-			user, password = ensure_parent_user(g, s.country_code)
+			try:
+				user, password = ensure_parent_user(g, s.country_code)
+			except StaffLogin:
+				staff += 1
+				continue
 			if not user:
 				no_contact += 1
 				continue
@@ -194,7 +259,7 @@ def give_portal_access(student=None, all_students=0, send_sms=1):
 												 "password": password, "school_name": s.school_name or ""})
 			if g.mobile_no:
 				sms([g.mobile_no], text)
-	return {"new_logins": created, "linked": linked, "without_contact": no_contact,
+	return {"new_logins": created, "linked": linked, "without_contact": no_contact, "staff_accounts": staff,
 			"passwords": [{"guardian": g.guardian_name, "login": u, "password": p} for g, u, p in messages][:50]}
 
 

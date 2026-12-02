@@ -59,6 +59,12 @@ Parents only ever see their own children. They have no access to the staff desk 
 
 Each guardian with a phone or email gets a login, and the message on screen lists any new passwords. With SMS on, they're texted their login and password (edit the text under *School Settings → Parent Portal & Exams*). A parent with several children at the school sees all of them on one login, because the same phone number is linked to each child.
 
+**First sign-in.** A parent on the password the school sent is taken to **Change Password** before they see anything,
+and must choose their own. **Lost password:** Student → Fees → **Send Parent a New Password** picks the guardian, texts
+a new password (shown on screen too) and signs them out everywhere; they choose their own again at sign-in.
+**Staff phones:** a guardian whose phone or email belongs to a staff account gets no parent login (the message on
+screen counts them), because a staff account is never given the Parent role. Give that guardian their own number.
+
 **Notices to parents:** *Notice Board → New* with audience **Parents**, optionally limited to one class. It shows on the portal, and *Also send by SMS* texts every guardian who accepts SMS.
 
 ### Paying from the portal (M-Pesa Express / STK Push)

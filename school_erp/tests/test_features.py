@@ -155,6 +155,7 @@ class TestFeatures(TestCase):
 		bill_single_student(kid.name, self.term)
 		portal.give_portal_access(student=kid.name, send_sms=0)
 		user = frappe.db.get_value("Student Guardian", {"parent": kid.name}, "user")
+		frappe.db.set_value("User", user, "last_password_reset_date", frappe.utils.nowdate())  # chose their own password
 		frappe.db.set_single_value("School Settings", "portal_enabled", 1)
 		subject = frappe.get_all("Subject", pluck="name", limit=1)
 		period = frappe.get_all("Period", filters={"is_break": 0}, pluck="name", limit=1)
@@ -215,6 +216,15 @@ class TestFeatures(TestCase):
 		self.assertEqual(User.find_by_credentials(phone, "x", validate_password=False)["name"], user)
 		self.assertEqual(User.find_by_credentials("254" + phone[1:], "x", validate_password=False)["name"], user)
 		self.assertEqual(portal.give_portal_access(student=mine.name, send_sms=0)["new_logins"], 0)  # idempotent
+		# on the password the school sent, the parent sees nothing until they choose their own
+		self.assertTrue(portal.must_change_password(user))
+		frappe.set_user(user)
+		try:
+			self.assertEqual(portal.children_of(), [])
+		finally:
+			frappe.set_user("Administrator")
+		frappe.db.set_value("User", user, "last_password_reset_date", frappe.utils.nowdate())
+		self.assertFalse(portal.must_change_password(user))
 
 		frappe.get_doc({"doctype": "School Notice", "title": "Sports day Friday", "audience": "Parents",
 						"message": "Bring sports kit"}).insert()

@@ -140,8 +140,11 @@ def send_new_password(student, guardian):
 		text = render(s.portal_welcome_sms, {"name": (row.guardian_name or "Parent").split(" ")[0], "students": kids,
 											 "url": get_url("/login"), "login": "0" + login[3:] if login.startswith("254") else login,
 											 "password": password, "school_name": s.school_name or ""})
-		sms([row.mobile_no], text)
-		sent = True
+		try:
+			sent = bool(sms([row.mobile_no], text).get("sent"))
+		except Exception:  # an unset gateway must not hide the new password, which is already in place
+			frappe.clear_messages()
+			frappe.log_error(title="Parent portal password SMS failed")
 	frappe.get_doc("Student", student).add_comment("Info", _("New parent portal password sent to {0}").format(row.guardian_name))
 	return {"login": row.user, "password": password, "sms": sent}
 

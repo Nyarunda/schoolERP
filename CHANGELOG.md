@@ -5,6 +5,8 @@ Add your line in the PR that makes the change.
 
 ## Unreleased
 
+- Send Parent a New Password says "No SMS was sent" when the school has no SMS gateway, instead of claiming it was
+  sent; SMS through Frappe's SMS Settings is no longer counted as sent when no gateway is set (#PR).
 - Parent logins: a parent must replace the SMS password at first sign-in (the portal shows nothing until then), the office
   can send a new password from the student (old sessions end), and a staff account is never given the Parent role (#103).
 - Licence: Stemic Schools ERP is now proprietary (all rights reserved). The MIT grant covers only copies of earlier

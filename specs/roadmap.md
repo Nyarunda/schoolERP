@@ -5,23 +5,30 @@
 
 ## In progress
 
-| # | Feature | Spec | Done when |
-|---|---|---|---|
-| 11 | **Control Center accounts + sidebar** (compulsory posting, Post Missing Entries, Check Ledger, Accounts/Tax/Operations groups) | `specs/features/control-center-accounts/` | Acceptance passes on admin.stemicschools.com |
-| 12 | **Stemic expenses** (categories with accounts, approval posts to the GL, monthly repeats, Costs vs Revenue) | `specs/features/stemic-expenses/` | Acceptance passes on admin.stemicschools.com |
-| 13 | **Refunds and credit notes** (Sales Invoice returns, refund Payment Entries, KRA flag) | `specs/features/credit-notes/` | Acceptance passes on admin.stemicschools.com |
-| 14 | **Growth and health KPIs** (Growth & Health tab, County on schools) | `specs/features/growth-kpis/` | Acceptance passes on admin.stemicschools.com |
-| 15 | **Schools with several branches** (School Groups, combined/separate billing, cost center per school) | `specs/features/school-groups/` | Acceptance passes on admin.stemicschools.com |
-| 16 | **School website** (branded homepage at "/", branded sign-in, shared header/footer, calm portal-paused page, website notices) | `specs/features/school-website/` | Acceptance passes on test.stemicschools.com |
+Merged and deployed; **Done** once the boxes in their `acceptance.md` are ticked from a live check. Items 11–15 were
+checked live in part on 22 Nov, but the ticks were not recorded; record them on the next pass.
 
-## Next (in order)
+| # | Feature | Spec | Merged | Left to do |
+|---|---|---|---|---|
+| 11 | **Control Center accounts + sidebar** (compulsory posting, Post Missing Entries, Check Ledger, Accounts/Tax/Operations groups) | `specs/features/control-center-accounts/` | #94 | Tick acceptance on admin.stemicschools.com |
+| 12 | **Stemic expenses** (categories with accounts, approval posts to the GL, monthly repeats, Costs vs Revenue) | `specs/features/stemic-expenses/` | #95 | Tick acceptance on admin.stemicschools.com |
+| 13 | **Refunds and credit notes** (Sales Invoice returns, refund Payment Entries, KRA flag) | `specs/features/credit-notes/` | #96 | Tick acceptance on admin (credit note GL checked 22 Nov) |
+| 14 | **Growth and health KPIs** (Growth & Health tab, County on schools) | `specs/features/growth-kpis/` | #97 | Tick acceptance on admin; MRR shows 0 while the paying school's plan price is 0 |
+| 15 | **Schools with several branches** (School Groups, combined/separate billing, cost center per school) | `specs/features/school-groups/` | #98 | Tick acceptance on admin (group and cost centers checked 22 Nov) |
+| 16 | **School website** (branded homepage at "/", branded sign-in, shared header/footer, calm portal-paused page, website notices) | `specs/features/school-website/` | #99, #100 | Lines 2, 4, 6, 10, 12 on test.stemicschools.com (results so far: #101) |
+
+## Next (in order): ready for three pilot schools
+
+From the external review of 2 Dec 2026, agreed with the owner: no new modules until these are done.
 
 | # | Feature | Why | Done when |
 |---|---|---|---|
-| — | (nothing queued: add the next feature here) | | |
-| 12 | **Stemic expenses** (hosting, SMS, domains, salaries, marketing by category, approval, posted to the GL; cost vs revenue) | Owner, 22 Nov: "everything through the chart of accounts" | Spec agreed |
-| 13 | **Refunds and credit notes** (credit an invoice or refund a payment, linked, posted; eTIMS credit note) | Owner, 22 Nov | Spec agreed |
-| 14 | **Growth and health KPIs** (MRR, ARR, new/churned schools, ARPU, collection rate, ageing, cash vs costs, by plan/county, trends) | Owner, 22 Nov | Spec agreed |
+| 17 | **Parent login hardening** (change the SMS password at first sign-in, office sends a new one, staff never a parent) | Review P0: parent access | `specs/features/parent-login-hardening/` acceptance on test (PR #103) |
+| 18 | **Proprietary licence** (all rights reserved; repository made private) | Review P1: the repository was public under MIT | PR #102 merged and the repository is private (owner, GitHub settings) |
+| 19 | **Control Center safety** (two-factor sign-in for admin.stemicschools.com, off-server backup destination, nightly backups back on, one restore drill on the test school) | Review P0: one admin site controls every school; restore never proven | 2FA on, a backup lands off-server, the test school restored from it and checked |
+| 20 | **M-Pesa money checks** (tests for callback replay, same receipt with a different payload, worker crash, reversal; import Safaricom statements and reconcile; one small live Till payment) | Review P0: school funds; the 26 Oct review's open items | Tests in CI, the reconciliation report matches a real statement, the live Till payment posted |
+| 21 | **Pilot demo school** (one realistic school running admit → bill → pay by M-Pesa → parent sees it → head teacher reports, end to end) | Review: the first sales demonstration | The five steps run on a clean school with no workaround |
+| — | Later: confirming parent phone numbers by one-time code (OTP) | Review: parent identity | — |
 
 ## Done
 
